@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galeri KSTEM Generasi Madani 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #f8fafc;
+            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .masonry-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            grid-gap: 2rem;
+            align-items: start;
+        }
+
+        @keyframes slideInUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes slideOutDown {
+            from { transform: translateY(0); opacity: 1; }
+            to { transform: translateY(100%); opacity: 0; }
+        }
+        @keyframes blob {
+            0% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+            100% { transform: translate(0px, 0px) scale(1); }
+        }
+        
+        .toast-enter { animation: slideInUp 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+        .toast-exit { animation: slideOutDown 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+        
+        .animate-blob { animation: blob 10s infinite alternate; }
+        .animation-delay-2000 { animation-delay: 2s; }
+        .animation-delay-4000 { animation-delay: 4s; }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col selection:bg-indigo-200 selection:text-indigo-900">
+
+    <header class="relative overflow-hidden bg-slate-900 border-b border-slate-800 sticky top-0 z-40">
+        <!-- Animated Background Effects -->
+        <div class="absolute top-[-20%] left-[-10%] w-96 h-96 bg-blue-600 rounded-full mix-blend-screen filter blur-[120px] opacity-40 animate-blob"></div>
+        <div class="absolute top-[-20%] right-[-10%] w-96 h-96 bg-purple-600 rounded-full mix-blend-screen filter blur-[120px] opacity-40 animate-blob animation-delay-2000"></div>
+        <div class="absolute bottom-[-20%] left-[40%] w-96 h-96 bg-cyan-600 rounded-full mix-blend-screen filter blur-[120px] opacity-30 animate-blob animation-delay-4000"></div>
+        
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <!-- Title Area -->
+                <div class="text-center md:text-left">
+                    <div class="inline-block px-3 py-1 bg-white/10 backdrop-blur-md rounded-full border border-white/10 text-cyan-300 text-xs font-bold tracking-widest uppercase mb-3">
+                        KPM &bull; Generasi Madani
+                    </div>
+                    <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-cyan-300 to-purple-400 drop-shadow-sm">
+                        Galeri KSTEM 2026
+                    </h1>
+                    <p class="text-slate-400 text-sm mt-2 font-medium">Platform Perkongsian Detik, Inovasi & Kreativiti</p>
+                </div>
+                
+                <div class="flex flex-wrap justify-center items-center gap-4">
+                    <!-- Widget Masa & Kalendar (Glassmorphism) -->
+                    <div class="relative">
+                        <button onclick="toggleCalendar()" class="bg-white/5 hover:bg-white/10 border border-white/10 text-white px-5 py-3 rounded-full font-medium transition duration-300 shadow-lg backdrop-blur-md flex items-center gap-3 text-sm group">
+                            <i class="far fa-calendar-alt text-cyan-400 group-hover:scale-110 transition-transform"></i>
+                            <span id="liveDate" class="tracking-wide">--/--/----</span>
+                            <span class="w-[1px] h-4 bg-white/20 mx-1"></span>
+                            <i class="far fa-clock text-purple-400 group-hover:scale-110 transition-transform"></i>
+                            <span id="liveTime" class="font-mono tracking-wider">--:--:--</span>
+                        </button>
+                        
+                        <!-- Kalendar Mini (Dropdown) -->
+                        <div id="calendarDropdown" class="hidden absolute right-0 mt-3 w-80 bg-white rounded-2xl shadow-2xl border border-slate-100 z-50 text-slate-800 overflow-hidden transform origin-top-right transition-all">
+                            <div class="p-5 bg-gradient-to-r from-slate-50 to-blue-50 border-b border-slate-100 flex justify-between items-center">
+                                <button onclick="changeMonth(-1)" class="text-slate-400 hover:text-blue-600 transition p-2 rounded-full hover:bg-white shadow-sm"><i class="fas fa-chevron-left"></i></button>
+                                <h4 id="calendarMonthYear" class="font-bold text-slate-800">Bulan Tahun</h4>
+                                <button onclick="changeMonth(1)" class="text-slate-400 hover:text-blue-600 transition p-2 rounded-full hover:bg-white shadow-sm"><i class="fas fa-chevron-right"></i></button>
+                            </div>
+                            <div class="p-5">
+                                <div class="grid grid-cols-7 gap-2 text-center text-xs font-bold text-slate-400 mb-3 uppercase tracking-wider">
+                                    <div>Ah</div><div>Is</div><div>Se</div><div>Ra</div><div>Kh</div><div>Ju</div><div>Sa</div>
+                                </div>
+                                <div id="calendarGrid" class="grid grid-cols-7 gap-2 text-center text-sm font-medium">
+                                    <!-- Tarikh kalendar akan dimasukkan melalui JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Muat Naik Button -->
+                    <button onclick="document.getElementById('uploadModal').classList.remove('hidden')" class="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white px-6 py-3 rounded-full font-bold transition duration-300 shadow-lg shadow-blue-500/30 flex items-center gap-2 text-sm transform hover:-translate-y-0.5">
+                        <i class="fas fa-cloud-upload-alt text-lg"></i> Muat Naik
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="glass-panel sticky top-[152px] md:top-[132px] z-30 shadow-sm border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <nav id="eventTabs" class="flex overflow-x-auto whitespace-nowrap py-4 gap-3 hide-scrollbar items-center" aria-label="Tabs">
+                <!-- Tabs will be dynamically inserted here -->
+            </nav>
+        </div>
+    </div>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full">
+        <!-- Loading State -->
+        <div id="loadingState" class="flex flex-col items-center justify-center py-32 text-slate-400">
+            <div class="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-4"></div>
+            <p class="font-medium tracking-wide">Memuatkan memori KSTEM...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden flex flex-col items-center justify-center py-32 text-center">
+            <div class="bg-white p-8 rounded-full shadow-sm mb-6 inline-block">
+                <i class="far fa-images text-6xl text-slate-300"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-800 mb-2">Belum ada gambar</h3>
+            <p class="text-slate-500 mb-6 max-w-md">Jadilah individu pertama yang berkongsi momen inovasi dan kreativiti untuk acara ini!</p>
+            <button onclick="document.getElementById('uploadModal').classList.remove('hidden')" class="bg-white text-blue-600 border-2 border-blue-100 hover:border-blue-300 hover:bg-blue-50 px-6 py-2.5 rounded-full font-semibold transition">
+                Muat Naik Sekarang
+            </button>
+        </div>
+
+        <!-- Gallery Grid -->
+        <div id="galleryGrid" class="masonry-grid hidden">
+            <!-- Images will be dynamically inserted here -->
+        </div>
+    </main>
+
+    <div id="uploadModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden transform scale-100 transition-transform">
+            <div class="px-8 py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                <h3 class="text-xl font-bold text-slate-800">Kongsi Memori Baru</h3>
+                <button onclick="closeModal('uploadModal')" class="text-slate-400 hover:text-slate-600 hover:bg-slate-100 p-2 rounded-full transition">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+            <div class="p-8">
+                <div class="mb-5">
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Kategori Acara</label>
+                    <div class="relative">
+                        <select id="uploadEventSelect" class="w-full appearance-none bg-slate-50 border-2 border-slate-200 rounded-xl py-3 px-4 focus:ring-0 focus:border-blue-500 outline-none transition font-medium text-slate-700 cursor-pointer">
+                            <!-- Options populated by JS -->
+                        </select>
+                        <i class="fas fa-chevron-down absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400 pointer-events-none"></i>
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Pilih Gambar</label>
+                    <div class="mt-1 flex justify-center px-6 pt-8 pb-8 border-2 border-slate-200 border-dashed rounded-2xl hover:border-blue-400 hover:bg-blue-50/50 transition cursor-pointer group" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                        <div class="space-y-2 text-center">
+                            <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                                <i class="fas fa-cloud-upload-alt text-2xl" id="uploadIcon"></i>
+                            </div>
+                            <img id="imagePreview" class="hidden max-h-56 mx-auto rounded-xl shadow-md mb-4 object-cover" />
+                            
+                            <div class="flex text-sm text-slate-600 justify-center">
+                                <span class="relative cursor-pointer font-bold text-blue-600 hover:text-blue-500">
+                                    <span id="uploadText">Klik untuk melayari fail</span>
+                                    <input id="fileInput" name="fileInput" type="file" class="sr-only" accept="image/jpeg, image/png, image/webp">
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-400 font-medium" id="uploadSubText">Menyokong JPG, PNG, WEBP</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="submitUploadBtn" onclick="handleUpload()" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-blue-500/20 transition transform hover:-translate-y-0.5 flex justify-center items-center gap-2">
+                    Muat Naik Ke Galeri
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="deleteModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden p-8 text-center transform scale-100">
+            <div class="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-5">
+                <i class="fas fa-trash-alt text-3xl text-red-500"></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 mb-2">Padam Gambar Ini?</h3>
+            <p class="text-sm text-slate-500 mb-8 font-medium">Tindakan ini kekal dan tidak boleh dikembalikan. Gambar dan komen akan hilang.</p>
+            <div class="flex gap-4 justify-center">
+                <button onclick="closeModal('deleteModal')" class="px-5 py-3 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl font-bold transition w-full">Batal</button>
+                <button id="confirmDeleteBtn" class="px-5 py-3 text-white bg-red-500 hover:bg-red-600 rounded-xl font-bold shadow-lg shadow-red-500/30 transition w-full">Ya, Padam</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'kstem-gallery-2026';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+            apiKey: "mock-api-key", projectId: "mock-project-id",
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        let currentUser = null;
+
+        const EVENTS = [
+            { id: 'bridge', name: 'Bridge Building', icon: 'fa-bridge' },
+            { id: 'drone', name: 'Drone Challenge', icon: 'fa-plane' },
+            { id: 'water_rocket', name: 'Water Rocket', icon: 'fa-rocket' },
+            { id: 'robot_battle', name: 'Robot Battle', icon: 'fa-robot' },
+            { id: 'innovators', name: 'Innovators of Tomorrow', icon: 'fa-lightbulb' },
+            { id: 'stem_talent', name: 'STEM Talent Show', icon: 'fa-star' }
+        ];
+
+        let currentEventId = EVENTS[0].id;
+        let allGalleryImages = []; 
+        let currentCalDate = new Date();
+
+        const eventTabsContainer = document.getElementById('eventTabs');
+        const galleryGrid = document.getElementById('galleryGrid');
+        const loadingState = document.getElementById('loadingState');
+        const emptyState = document.getElementById('emptyState');
+        const uploadEventSelect = document.getElementById('uploadEventSelect');
+        const fileInput = document.getElementById('fileInput');
+        const imagePreview = document.getElementById('imagePreview');
+        const uploadIcon = document.getElementById('uploadIcon');
+        const uploadText = document.getElementById('uploadText');
+        const uploadSubText = document.getElementById('uploadSubText');
+        
+        let selectedFileBase64 = null;
+
+        async function initAuth() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                initApp();
+            } catch (error) {
+                console.error("Auth Error:", error);
+                showToast("Gagal menyambung ke awan", "error");
+            }
+        }
+
+        function initApp() {
+            renderTabs();
+            populateUploadSelect();
+            setupFileUploader();
+            fetchGalleryData();
+            initClock();
+        }
+
+        function renderTabs() {
+            eventTabsContainer.innerHTML = '';
+            EVENTS.forEach(event => {
+                const isActive = currentEventId === event.id;
+                const tab = document.createElement('button');
+                tab.onclick = () => switchTab(event.id);
+                tab.className = `flex-shrink-0 px-6 py-2.5 rounded-full text-sm font-bold transition-all duration-300 flex items-center gap-2.5 ${
+                    isActive 
+                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/30 transform scale-105' 
+                    : 'bg-white text-slate-600 hover:bg-blue-50 hover:text-blue-600 border border-slate-200 hover:border-blue-200 shadow-sm'
+                }`;
+                tab.innerHTML = `<i class="fas ${event.icon} ${isActive ? 'text-blue-100' : 'text-slate-400'}"></i>${event.name}`;
+                eventTabsContainer.appendChild(tab);
+            });
+        }
+
+        function switchTab(eventId) {
+            currentEventId = eventId;
+            renderTabs();
+            updateGalleryUI();
+        }
+
+        function populateUploadSelect() {
+            uploadEventSelect.innerHTML = '';
+            EVENTS.forEach(event => {
+                const option = document.createElement('option');
+                option.value = event.id;
+                option.textContent = event.name;
+                uploadEventSelect.appendChild(option);
+            });
+            uploadEventSelect.value = currentEventId;
+        }
+
+        function fetchGalleryData() {
+            if (!currentUser) return;
+            const galleryRef = collection(db, 'artifacts', appId, 'public', 'data', 'kstem_gallery');
+            onSnapshot(galleryRef, (snapshot) => {
+                allGalleryImages = [];
+                snapshot.forEach((doc) => {
+                    allGalleryImages.push({ id: doc.id, ...doc.data() });
+                });
+                updateGalleryUI();
+            }, (error) => {
+                console.error("Firestore error:", error);
+                showToast("Ralat memuat turun galeri.", "error");
+            });
+        }
+
+        function updateGalleryUI() {
+            loadingState.classList.add('hidden');
+            const currentImages = allGalleryImages
+                .filter(img => img.eventId === currentEventId)
+                .sort((a, b) => b.timestamp - a.timestamp);
+
+            if (currentImages.length === 0) {
+                galleryGrid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                galleryGrid.classList.remove('hidden');
+                renderGalleryGrid(currentImages);
+            }
+        }
+
+        function renderGalleryGrid(images) {
+            galleryGrid.innerHTML = '';
+            images.forEach(imgData => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-3xl shadow-sm hover:shadow-xl border border-slate-100 overflow-hidden transition-all duration-300 transform hover:-translate-y-1 group flex flex-col h-full';
+                
+                const dateObj = new Date(imgData.timestamp);
+                const timeString = dateObj.toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' }) + ' &bull; ' + dateObj.toLocaleTimeString('ms-MY', { hour: '2-digit', minute:'2-digit' });
+
+                const reactions = imgData.reactions || {};
+                
+                card.innerHTML = `
+                    <div class="relative overflow-hidden aspect-auto bg-slate-100">
+                        <img src="${imgData.imageBase64}" alt="KSTEM Gallery" class="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+                        
+                        <!-- Overlay & Actions (Hover) -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+                            <div class="flex justify-end gap-2 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                                <button onclick="window.downloadImg('${imgData.id}')" class="bg-white/20 hover:bg-white/40 backdrop-blur-md text-white rounded-full w-10 h-10 flex items-center justify-center transition shadow-lg" title="Muat Turun">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                                <button onclick="window.promptDelete('${imgData.id}')" class="bg-red-500/80 hover:bg-red-500 backdrop-blur-md text-white rounded-full w-10 h-10 flex items-center justify-center transition shadow-lg" title="Padam">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="p-5 flex-grow flex flex-col">
+                        <div class="flex items-center text-xs text-slate-400 mb-4 font-semibold tracking-wide uppercase">
+                            <i class="far fa-clock mr-1.5 text-blue-400"></i> ${timeString}
+                        </div>
+                        
+                        <!-- Reaction Emojis -->
+                        <div class="flex items-center gap-2 mb-5">
+                            <button onclick="window.addReaction('${imgData.id}', 'like')" class="flex items-center gap-1.5 bg-slate-50 hover:bg-blue-50 border border-slate-100 hover:border-blue-200 px-3 py-1.5 rounded-full text-sm transition-all group/btn">
+                                <span class="text-lg transform group-hover/btn:scale-125 transition-transform duration-300">👍</span> 
+                                <span id="count-like-${imgData.id}" class="font-bold text-slate-600">${reactions['like'] || 0}</span>
+                            </button>
+                            <button onclick="window.addReaction('${imgData.id}', 'love')" class="flex items-center gap-1.5 bg-slate-50 hover:bg-pink-50 border border-slate-100 hover:border-pink-200 px-3 py-1.5 rounded-full text-sm transition-all group/btn">
+                                <span class="text-lg transform group-hover/btn:scale-125 transition-transform duration-300">❤️</span> 
+                                <span id="count-love-${imgData.id}" class="font-bold text-slate-600">${reactions['love'] || 0}</span>
+                            </button>
+                            <button onclick="window.addReaction('${imgData.id}', 'fire')" class="flex items-center gap-1.5 bg-slate-50 hover:bg-orange-50 border border-slate-100 hover:border-orange-200 px-3 py-1.5 rounded-full text-sm transition-all group/btn">
+                                <span class="text-lg transform group-hover/btn:scale-125 transition-transform duration-300">🔥</span> 
+                                <span id="count-fire-${imgData.id}" class="font-bold text-slate-600">${reactions['fire'] || 0}</span>
+                            </button>
+                        </div>
+
+                        <!-- Comments Section -->
+                        <div class="mt-auto bg-slate-50/50 rounded-2xl p-4 border border-slate-100">
+                            <div class="max-h-32 overflow-y-auto comments-scroll mb-3 space-y-2.5 pr-2" id="comments-list-${imgData.id}">
+                                ${renderCommentsList(imgData.comments)}
+                            </div>
+                            <div class="flex gap-2 relative">
+                                <input type="text" id="comment-input-${imgData.id}" placeholder="Tulis komen yang murni..." class="flex-grow text-sm border-2 border-slate-200 rounded-full pl-4 pr-10 py-2 focus:outline-none focus:border-blue-500 bg-white font-medium transition" onkeypress="if(event.key === 'Enter') window.submitComment('${imgData.id}')">
+                                <button onclick="window.submitComment('${imgData.id}')" class="absolute right-1 top-1 text-blue-600 hover:bg-blue-50 p-1.5 rounded-full transition w-8 h-8 flex items-center justify-center">
+                                    <i class="fas fa-paper-plane text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                galleryGrid.appendChild(card);
+            });
+        }
+
+        function renderCommentsList(comments) {
+            if (!comments || comments.length === 0) {
+                return `<p class="text-xs text-slate-400 italic text-center py-2 font-medium">Belum ada komen.</p>`;
+            }
+            return comments.map(c => `
+                <div class="bg-white px-3 py-2 rounded-xl text-sm shadow-sm border border-slate-100">
+                    <p class="text-slate-700 font-medium">${escapeHtml(c.text)}</p>
+                </div>
+            `).join('');
+        }
+
+        function setupFileUploader() {
+            fileInput.addEventListener('change', async function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                document.getElementById('dropZone').classList.add('bg-blue-50', 'border-blue-400');
+                uploadIcon.classList.add('hidden');
+                uploadText.innerHTML = `<i class="fas fa-spinner fa-spin mr-2"></i>Memproses...`;
+                uploadSubText.classList.add('hidden');
+
+                try {
+                    selectedFileBase64 = await compressImage(file, 1000, 1000, 0.75);
+                    imagePreview.src = selectedFileBase64;
+                    imagePreview.classList.remove('hidden');
+                    uploadText.textContent = "Tukar gambar lain";
+                } catch (err) {
+                    console.error("Compression error:", err);
+                    showToast("Gagal memproses gambar.", "error");
+                    resetUploadForm();
+                }
+            });
+        }
+
+        function compressImage(file, maxWidth, maxHeight, quality) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.src = event.target.result;
+                    img.onload = () => {
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > height) {
+                            if (width > maxWidth) {
+                                height = Math.round((height * maxWidth) / width);
+                                width = maxWidth;
+                            }
+                        } else {
+                            if (height > maxHeight) {
+                                width = Math.round((width * maxHeight) / height);
+                                height = maxHeight;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = (e) => reject(e);
+                };
+                reader.onerror = (e) => reject(e);
+            });
+        }
+
+        window.handleUpload = async function() {
+            if (!currentUser) return showToast("Sila tunggu sistem bersedia", "error");
+            if (!selectedFileBase64) return showToast("Pilih gambar terlebih dahulu", "error");
+
+            const eventId = uploadEventSelect.value;
+            const btn = document.getElementById('submitUploadBtn');
+            const originalText = btn.innerHTML;
+            
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin text-lg"></i> Memuat naik...`;
+            btn.disabled = true;
+
+            try {
+                const galleryRef = collection(db, 'artifacts', appId, 'public', 'data', 'kstem_gallery');
+                await addDoc(galleryRef, {
+                    eventId: eventId,
+                    imageBase64: selectedFileBase64,
+                    timestamp: Date.now(),
+                    uploaderId: currentUser.uid,
+                    reactions: { like: 0, love: 0, fire: 0 },
+                    comments: []
+                });
+                
+                showToast("Berjaya dikongsi ke Galeri!", "success");
+                closeModal('uploadModal');
+                if (currentEventId !== eventId) switchTab(eventId);
+            } catch (error) {
+                console.error("Upload error:", error);
+                showToast("Gagal memuat naik. Saiz mungkin terlalu besar.", "error");
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                resetUploadForm();
+            }
+        };
+
+        window.addReaction = async function(imageId, reactionType) {
+            if (!currentUser) return;
+            
+            // Animasi comel pada button
+            const countSpan = document.getElementById(`count-${reactionType}-${imageId}`);
+            if (countSpan) {
+                countSpan.parentElement.classList.add('scale-110');
+                setTimeout(() => countSpan.parentElement.classList.remove('scale-110'), 200);
+                countSpan.textContent = parseInt(countSpan.textContent) + 1; // Optimistic
+            }
+
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'kstem_gallery', imageId);
+                const imgDoc = allGalleryImages.find(img => img.id === imageId);
+                if (imgDoc) {
+                    const currentReactions = imgDoc.reactions || {};
+                    currentReactions[reactionType] = (currentReactions[reactionType] || 0) + 1;
+                    await updateDoc(docRef, { reactions: currentReactions });
+                }
+            } catch (error) {
+                console.error("Reaction error:", error);
+            }
+        };
+
+        window.submitComment = async function(imageId) {
+            if (!currentUser) return;
+            const inputEl = document.getElementById(`comment-input-${imageId}`);
+            const text = inputEl.value.trim();
+            if (!text) return;
+
+            inputEl.value = '';
+            inputEl.disabled = true;
+
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'kstem_gallery', imageId);
+                const imgDoc = allGalleryImages.find(img => img.id === imageId);
+                if (imgDoc) {
+                    const comments = imgDoc.comments || [];
+                    comments.push({ text: text, userId: currentUser.uid, timestamp: Date.now() });
+                    await updateDoc(docRef, { comments: comments });
+                }
+            } catch (error) {
+                console.error("Comment error:", error);
+                showToast("Komen gagal dihantar", "error");
+                inputEl.value = text; 
+            } finally {
+                inputEl.disabled = false;
+            }
+        };
+
+        window.downloadImg = function(imageId) {
+            const imgDoc = allGalleryImages.find(img => img.id === imageId);
+            if (imgDoc && imgDoc.imageBase64) {
+                const a = document.createElement('a');
+                a.href = imgDoc.imageBase64;
+                a.download = `KSTEM_${imgDoc.eventId}_${Date.now()}.jpg`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                showToast("Muat turun sedang berjalan...", "success");
+            }
+        };
+
+        let imageToDelete = null;
+
+        window.promptDelete = function(imageId) {
+            imageToDelete = imageId;
+            document.getElementById('deleteModal').classList.remove('hidden');
+        };
+
+        document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+            if (!imageToDelete || !currentUser) return;
+            const btn = document.getElementById('confirmDeleteBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin mr-2"></i>Memadam...`;
+            btn.disabled = true;
+
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'kstem_gallery', imageToDelete);
+                await deleteDoc(docRef);
+                showToast("Gambar dipadam", "success");
+                closeModal('deleteModal');
+            } catch (error) {
+                console.error("Delete error:", error);
+                showToast("Gagal memadam gambar", "error");
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                imageToDelete = null;
+            }
+        });
+
+        window.closeModal = function(id) {
+            document.getElementById(id).classList.add('hidden');
+            if (id === 'uploadModal') resetUploadForm();
+        };
+
+        function resetUploadForm() {
+            fileInput.value = '';
+            selectedFileBase64 = null;
+            imagePreview.src = '';
+            imagePreview.classList.add('hidden');
+            uploadIcon.classList.remove('hidden');
+            document.getElementById('dropZone').classList.remove('bg-blue-50', 'border-blue-400');
+            uploadText.textContent = "Klik untuk melayari fail";
+            uploadSubText.classList.remove('hidden');
+        }
+
+        function showToast(message, type = "success") {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-slate-900 border-l-4 border-green-500' : 'bg-red-600 border-l-4 border-red-800';
+            const icon = type === 'success' ? 'fa-check-circle text-green-400' : 'fa-exclamation-circle text-white';
+            
+            toast.className = `toast-enter ${bgColor} text-white px-5 py-4 rounded-xl shadow-2xl flex items-center gap-3 text-sm font-bold`;
+            toast.innerHTML = `<i class="fas ${icon} text-lg"></i> <span>${message}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.replace('toast-enter', 'toast-exit');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function escapeHtml(unsafe) {
+            return unsafe.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        function initClock() {
+            updateClock();
+            setInterval(updateClock, 1000);
+            document.addEventListener('click', function(event) {
+                const dropdown = document.getElementById('calendarDropdown');
+                const btn = dropdown.previousElementSibling;
+                if (!dropdown.contains(event.target) && !btn.contains(event.target) && !dropdown.classList.contains('hidden')) {
+                    dropdown.classList.add('hidden');
+                }
+            });
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const dateEl = document.getElementById('liveDate');
+            const timeEl = document.getElementById('liveTime');
+            if (dateEl) dateEl.textContent = now.toLocaleDateString('ms-MY', { day: '2-digit', month: 'short', year: 'numeric' });
+            if (timeEl) timeEl.textContent = now.toLocaleTimeString('ms-MY', { hour12: false });
+        }
+
+        window.toggleCalendar = function() {
+            const dropdown = document.getElementById('calendarDropdown');
+            dropdown.classList.toggle('hidden');
+            if (!dropdown.classList.contains('hidden')) renderCalendar();
+        };
+
+        window.changeMonth = function(offset) {
+            currentCalDate.setMonth(currentCalDate.getMonth() + offset);
+            renderCalendar();
+        };
+
+        function renderCalendar() {
+            const year = currentCalDate.getFullYear();
+            const month = currentCalDate.getMonth();
+            const today = new Date();
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const monthNames = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"];
+            
+            document.getElementById('calendarMonthYear').textContent = `${monthNames[month]} ${year}`;
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < firstDay; i++) {
+                grid.innerHTML += `<div class="p-1"></div>`;
+            }
+
+            for (let i = 1; i <= daysInMonth; i++) {
+                const isToday = i === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+                const classNames = isToday 
+                    ? "bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-full flex items-center justify-center h-9 w-9 mx-auto font-bold shadow-md shadow-blue-500/30 transform scale-110" 
+                    : "text-slate-600 hover:bg-slate-100 rounded-full flex items-center justify-center h-9 w-9 mx-auto transition cursor-pointer font-semibold";
+                grid.innerHTML += `<div class="p-1"><div class="${classNames}">${i}</div></div>`;
+            }
+        }
+
+        initAuth();
+    </script>
+</body>
+</html>
